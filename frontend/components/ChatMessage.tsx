@@ -1,20 +1,6 @@
 import { CheckCircle2, FileText, Info, Sparkles, TriangleAlert } from "lucide-react";
 import type { Message } from "@/lib/types";
-
-function withCitationMarks(text: string) {
-  return text.split(/(\[\d+\])/g).map((part, i) =>
-    /^\[\d+\]$/.test(part) ? (
-      <sup
-        key={i}
-        className="mx-0.5 rounded-md bg-accent-soft px-1 py-px font-mono text-[10px] font-semibold text-accent"
-      >
-        {part.slice(1, -1)}
-      </sup>
-    ) : (
-      part
-    ),
-  );
-}
+import Markdown from "./Markdown";
 
 export default function ChatMessage({ message }: { message: Message }) {
   if (message.role === "notice") {
@@ -51,9 +37,9 @@ export default function ChatMessage({ message }: { message: Message }) {
         <Sparkles className="size-4" />
       </div>
       <div className="min-w-0 flex-1 pt-1">
-        <p className={`whitespace-pre-wrap text-[15px] leading-7 ${message.refused ? "text-muted" : ""}`}>
-          {withCitationMarks(message.text)}
-        </p>
+        <div className={`text-[15px] leading-7 ${message.refused ? "text-muted" : ""}`}>
+          <Markdown text={message.text} />
+        </div>
         {message.citations.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
             {message.citations.map((c) => (

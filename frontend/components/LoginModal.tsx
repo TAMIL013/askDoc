@@ -41,7 +41,7 @@ export default function LoginModal() {
         <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-accent text-white shadow-md shadow-accent/30">
           <MessagesSquare className="size-6" />
         </div>
-        <h2 className="mt-5 text-xl font-semibold tracking-tight">Welcome to DocChat</h2>
+        <h2 className="mt-5 text-xl font-semibold tracking-tight">Welcome to AskDoc</h2>
         <p className="mt-2 text-sm text-muted">
           Upload your documents and ask questions. Every answer shows where it came from.
         </p>

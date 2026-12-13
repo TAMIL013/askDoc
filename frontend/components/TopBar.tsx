@@ -25,7 +25,7 @@ export default function TopBar({ user, onLogout }: Props) {
           <div className="flex size-9 items-center justify-center rounded-xl bg-accent text-white shadow-sm shadow-accent/30">
             <MessagesSquare className="size-[18px]" />
           </div>
-          <span className="text-[17px] font-semibold tracking-tight">DocChat</span>
+          <span className="text-[17px] font-semibold tracking-tight">AskDoc</span>
         </div>
 
         <div className="relative">

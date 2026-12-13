@@ -4,7 +4,7 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "DocChat",
+  title: "AskDoc",
   description: "Chat with your documents",
 };
 
