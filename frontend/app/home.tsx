@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Loader2, MessagesSquare } from "lucide-react";
 import Chat from "@/components/Chat";
 import DocumentsPanel from "@/components/DocumentsPanel";
 import FileUpload from "@/components/FileUpload";
@@ -19,6 +20,7 @@ const newId = () => `m${++nextId}`;
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [docsLoaded, setDocsLoaded] = useState(false);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [thinking, setThinking] = useState(false);
@@ -55,6 +57,7 @@ export default function Home() {
     return watchUser((u) => {
       setUser(u);
       if (!u) {
+        setDocsLoaded(false);
         setDocuments([]);
         setMessages([]);
         statuses.current.clear();
@@ -64,7 +67,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (signedIn) refreshDocuments();
+    if (signedIn) refreshDocuments().finally(() => setDocsLoaded(true));
   }, [signedIn, refreshDocuments]);
 
   const processing = documents.some((d) => d.status === "processing");
@@ -123,6 +126,20 @@ export default function Home() {
 
   async function handleLogout() {
     await signOutUser();
+  }
+
+  if (!authReady || (signedIn && !docsLoaded)) {
+    return (
+      <div className="flex h-dvh flex-col items-center justify-center gap-4">
+        <div className="flex size-12 items-center justify-center rounded-2xl bg-accent text-white shadow-md shadow-accent/30">
+          <MessagesSquare className="size-6" />
+        </div>
+        <p className="flex items-center gap-2 text-sm text-muted">
+          <Loader2 className="size-4 animate-spin" />
+          Loading your documents…
+        </p>
+      </div>
+    );
   }
 
   return (
