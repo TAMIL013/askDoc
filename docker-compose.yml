@@ -1,0 +1,55 @@
+services:
+  postgres:
+    # Official Postgres image with the pgvector extension pre-installed
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ragbot
+      POSTGRES_PASSWORD: ragbot
+      POSTGRES_DB: ragbot
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Postgres runs files in this folder once, on first start, to create the tables
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ragbot -d ragbot"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  docling:
+    # IBM Docling: turns PDFs into structured text (layout, tables, page numbers). Runs locally.
+    image: ghcr.io/docling-project/docling-serve-cpu:latest
+    environment:
+      # Allow long PDFs: wait up to 10 minutes for a conversion before giving up
+      DOCLING_SERVE_MAX_SYNC_WAIT: "600"
+    ports:
+      - "5001:5001"
+
+  backend:
+    build: ./backend
+    # API keys come from .env; the addresses below point at the other containers
+    env_file: .env
+    environment:
+      PORT: "4000"
+      DATABASE_URL: postgres://ragbot:ragbot@postgres:5432/ragbot
+      DOCLING_URL: http://docling:5001
+    depends_on:
+      postgres:
+        condition: service_healthy
+      docling:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    # Must be exactly localhost:3000: the address Firebase sign-in allows
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
